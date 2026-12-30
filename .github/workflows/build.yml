@@ -1,0 +1,35 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time, never cancelled halfway
+concurrency:
+  group: nginx
+  cancel-in-progress: false
+
+jobs:
+
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v7
+    
+      - name: Pull image
+        run: docker compose pull
+
+      - name: Start container
+        run: docker compose up -d --remove-orphans
+
+      - name: Show logs if something failed
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 100
