@@ -2,12 +2,10 @@ name: nginx-proxy
 
 services:
   nginx:
-    image: nginx:stable-alpine
+    image: ${DOCKERHUB_USERNAME}/nginx-proxy:${IMAGE_TAG}
     container_name: nginx-proxy
     network_mode: host
     restart: unless-stopped
-    volumes:
-      - ./app.conf:/etc/nginx/conf.d/app.conf:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
       interval: 30s
